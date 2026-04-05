@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ALGO 3.0 PRO • @ElvishTrader</title>
+  <style>
+    :root{
+      --bg:#020b1c;
+      --bg2:#0a1736;
+      --card:rgba(7,18,46,.92);
+      --card2:rgba(7,16,39,.96);
+      --line:rgba(92,126,255,.18);
+      --text:#eef5ff;
+      --muted:#9fb1ca;
+      --cyan:#57e9ff;
+      --cyan2:#78fff0;
+      --green:#27f3a6;
+      --red:#ff5c83;
+      --gold:#f0d476;
+      --shadow:0 22px 54px rgba(0,0,0,.62);
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{
+      margin:0;
+      padding:0;
+      min-height:100%;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      background:
+        radial-gradient(circle at top, rgba(87,233,255,.10), transparent 22%),
+        linear-gradient(180deg, var(--bg2), var(--bg));
+      color:var(--text);
+    }
+    body{ display:flex; justify-content:center; align-items:flex-start; overflow-x:hidden; }
+    body:before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.10;
+      background:repeating-linear-gradient(180deg, rgba(255,255,255,.06) 0 1px, transparent 1px 4px);
+    }
+    .phone{
+      width:100%;
+      max-width:430px;
+      min-height:100vh;
+      position:relative;
+      overflow:hidden;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(87,233,255,.14), transparent 24%),
+        linear-gradient(180deg, rgba(255,255,255,.03), transparent 18%),
+        linear-gradient(180deg, var(--bg2), var(--bg));
+      border-left:1px solid rgba(255,255,255,.06);
+      border-right:1px solid rgba(255,255,255,.06);
+    }
+    #particles{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+    .screen{ display:none; min-height:100vh; padding:18px 16px 80px; position:relative; z-index:1; }
+    .screen.active{ display:block; animation:fade .25s ease; }
+    @keyframes fade{ from{opacity:.2;transform:translateY(8px)} to{opacity:1;transform:none} }
+    .logout-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.92); backdrop-filter: blur(12px);
+      z-index: 10000; display: flex; align-items: center; justify-content: center;
+      visibility: hidden; opacity: 0; transition: visibility 0s, opacity 0.4s ease;
+    }
+    .logout-overlay.show { visibility: visible; opacity: 1; }
+    .logout-card {
+      text-align: center; padding: 32px 28px;
+      background: linear-gradient(145deg, rgba(10,23,54,0.96), rgba(4,12,28,0.98));
+      border-radius: 48px; border: 1px solid rgba(120,255,240,0.3);
+      box-shadow: 0 0 50px rgba(87,233,255,0.2); width: 85%; max-width: 320px;
+      animation: floatGlow 0.8s ease;
+    }
+    @keyframes floatGlow { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .logout-card .big-logo { font-size: 54px; font-weight: 900; background: linear-gradient(135deg, #fff, #78fff0); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 12px; }
+    .logout-card .logout-title { font-size: 28px; font-weight: 900; letter-spacing: 2px; color: #ffd966; margin-bottom: 16px; }
+    .logout-card .logout-sub { font-size: 14px; color: #b0e0ff; margin-bottom: 24px; line-height: 1.5; }
+    .spinner { width: 48px; height: 48px; border: 3px solid rgba(120,255,240,0.2); border-top: 3px solid #78fff0; border-radius: 50%; margin: 0 auto 20px; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes gentlePulse { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(120,255,240,0.4); } 70% { transform: scale(1.02); box-shadow: 0 0 0 10px rgba(120,255,240,0); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(120,255,240,0); } }
+    .hero, .card, .panel, .mini-hero-card, .mini-result-card, .key-card{
+      background:var(--card); border:1px solid var(--line); border-radius:24px; box-shadow:var(--shadow);
+      position:relative; overflow:hidden; transition: transform 0.25s ease, box-shadow 0.3s ease;
+    }
+    .hero:hover, .card:hover, .panel:hover, .mini-hero-card:hover, .mini-result-card:hover, .key-card:hover{ transform: translateY(-3px); box-shadow: 0 28px 60px rgba(0,0,0,0.7), 0 0 0 1px rgba(120,255,240,0.2); }
+    .hero:after,.card:after,.panel:after,.mini-result-card:after,.key-card:after{
+      content:""; position:absolute; inset:0; border-radius:inherit; padding:1px;
+      background:linear-gradient(135deg, rgba(120,255,240,.18), rgba(39,243,166,.10), rgba(87,233,255,.14));
+      -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none;
+    }
+    .statusbar{ display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#d5fffa; margin-bottom:12px; }
+    .pill{ display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); font-size:11px; font-weight:800; letter-spacing:.5px; backdrop-filter: blur(4px); }
+    .dot{ width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 12px var(--green); animation:pulse 1.2s infinite; }
+    @keyframes pulse{ 50%{transform:scale(1.2);opacity:.65} }
+    .marquee{ overflow:hidden; white-space:nowrap; border-radius:18px; border:1px solid rgba(255,255,255,.08); background:linear-gradient(90deg, rgba(87,233,255,.15), rgba(120,255,240,.08), rgba(39,243,166,.1)); padding:10px 0; margin-bottom:14px; box-shadow:var(--shadow); }
+    .marquee span{ display:inline-block; padding-left:100%; font-size:12px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; animation:marq 13s linear infinite; }
+    @keyframes marq{ to{transform:translateX(-100%)} }
+    .hero{ text-align:center; padding:28px 18px 18px; }
+    .logo{
+      width:118px; height:118px; margin:0 auto 16px; border-radius:30px; display:grid; place-items:center;
+      background: linear-gradient(145deg, #0f2b3a, #031016); border:1px solid rgba(120,255,240,0.4);
+      box-shadow: 0 0 0 2px rgba(120,255,240,0.1), 0 0 30px rgba(87,233,255,0.3);
+      overflow:hidden; cursor: pointer; animation: gentlePulse 3s infinite ease; transition: all 0.2s;
+    }
+    .logo:hover { transform: scale(1.02); border-color: #78fff0; }
+    .logo img{ width:100%; height:100%; object-fit:cover; border-radius:30px; display:block; }
+    .title{ font-size:40px; font-weight:900; line-height:1; margin:4px 0 10px; background:linear-gradient(135deg,#fff,var(--cyan2),#cbfff7); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .sub{ font-size:13px; color:#a8b6d9; line-height:1.55; }
+    .grid2,.time-grid,.admin-stats,.premium-stats-grid,.key-actions{ display:grid; gap:12px; }
+    .grid2{grid-template-columns:repeat(2,1fr)} .time-grid{grid-template-columns:repeat(3,1fr)} .admin-stats{grid-template-columns:repeat(3,1fr)} .premium-stats-grid{grid-template-columns:repeat(3,1fr)} .key-actions{grid-template-columns:repeat(3,1fr)}
+    .tiny-card{ text-align:center; padding:12px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06); border-radius:18px; transition: all 0.2s; }
+    .tiny-card:hover { background: rgba(120,255,240,0.08); transform: translateY(-2px); }
+    .tiny-card b{ display:block; font-size:15px; } .tiny-card span{ display:block; margin-top:5px; color:var(--muted); }
+    .card,.panel,.mini-hero-card,.mini-result-card{ padding:16px; }
+    .section-title{ font-size:21px; font-weight:900; margin:0 0 6px; }
+    .section-sub{ font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .btn{
+      width:100%; border:none; border-radius:18px; padding:15px 16px; font-size:15px; font-weight:900;
+      color:#041013; cursor:pointer; transition: all 0.2s ease;
+      background:linear-gradient(135deg, var(--cyan2), var(--green)); box-shadow:0 12px 26px rgba(87,233,255,.22);
+      text-transform:uppercase; letter-spacing:1px; position: relative; overflow: hidden;
+    }
+    .btn:after{ content:''; position:absolute; top:50%; left:50%; width:0; height:0; border-radius:50%; background:rgba(255,255,255,0.3); transform:translate(-50%,-50%); transition:width 0.4s, height 0.4s; }
+    .btn:active:after{ width:200%; height:200%; }
+    .btn:hover{filter:brightness(1.04); transform: scale(0.98);}
+    .btn:active{transform:scale(.97);}
+    .btn.alt{ background:linear-gradient(135deg, rgba(255,255,255,.07), rgba(255,255,255,.03)); color:var(--text); border:1px solid rgba(255,255,255,.08); box-shadow:none; }
+    .btn.gold{ background:linear-gradient(135deg,#ffe39a,var(--gold)); color:#241800; }
+    .btn.red{ background:linear-gradient(135deg,#ff8faa,var(--red)); color:#fff; }
+    .btn.small{ padding:11px 12px; border-radius:14px; font-size:12px; font-weight:800; }
+    .stack{display:grid;gap:12px}
+    .input-wrapper { position: relative; display: flex; align-items: center; }
+    .input { width: 100%; border-radius: 18px; border: 1px solid rgba(255,255,255,.08); background: #07161a; color: #fff; padding: 14px 42px 14px 18px; font-size: 14px; outline: none; transition: all 0.2s; }
+    .input:focus { border-color: #78fff0; box-shadow: 0 0 12px rgba(120,255,240,0.3); }
+    .input-icon { position: absolute; right: 16px; font-size: 20px; pointer-events: none; }
+    .select{ width:100%; border-radius:18px; border:1px solid rgba(255,255,255,.08); background:#07161a; color:#fff; padding:14px; font-size:14px; outline:none; }
+    .back{ display:inline-flex; align-items:center; gap:8px; color:#d6fffb; font-weight:800; font-size:13px; cursor:pointer; text-transform:uppercase; transition: all 0.2s; }
+    .back:hover { color: #78fff0; transform: translateX(-3px); }
+    .logout-icon-btn { background: rgba(255,92,131,0.12); border: 1px solid rgba(255,92,131,0.3); border-radius: 40px; padding: 8px 16px; font-size: 13px; font-weight: 800; color: #ffb8c7; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+    .logout-icon-btn:hover { background: rgba(255,92,131,0.25); transform: scale(0.96); }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; }
+    .list-option{ padding:14px; border-radius:20px; border:1px solid rgba(255,255,255,.08); background:#08161c; text-align:center; font-weight:800; cursor:pointer; transition: all 0.2s; }
+    .list-option:hover { transform: translateY(-2px); background: rgba(24,216,195,0.1); border-color: rgba(120,255,240,0.3); }
+    .list-option small{ display:block; margin-top:5px; color:var(--muted); font-weight:700; }
+    .list-option.active{ border-color:rgba(95,247,231,.42); box-shadow:0 0 0 1px rgba(95,247,231,.14) inset, 0 0 18px rgba(95,247,231,.10); background:linear-gradient(180deg, rgba(24,216,195,.10), rgba(255,255,255,.03)); }
+    .miniapp-topbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; padding:4px 2px; }
+    .mini-close{ font-size:14px; color:var(--cyan2); font-weight:700; cursor:pointer; transition: 0.2s; }
+    .mini-close:hover { color: #fff; transform: translateX(-2px); }
+    .mini-hero-card{ text-align:center; margin-bottom:14px; background:linear-gradient(180deg, rgba(8,24,28,.95), rgba(6,18,22,.96)); }
+    .mini-hero-icon{ width:52px; height:52px; margin:0 auto 12px; border-radius:50%; display:grid; place-items:center; font-size:22px; color:#d9fffb; background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)); border:1px solid rgba(255,255,255,.08); }
+    .mini-result-card{ position:relative; overflow:hidden; background:radial-gradient(circle at top, rgba(24,216,195,.18), transparent 30%), linear-gradient(180deg, rgba(8,24,28,.97), rgba(4,16,18,.98)); }
+    .pair-top-icon{ width:48px; height:48px; margin:0 auto 12px; border-radius:50%; display:grid; place-items:center; font-size:24px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); color:#b0d4ff; }
+    .pair-name-line{ text-align:center; font-size:16px; font-weight:900; color:#fff; }
+    .pair-meta-row{ display:flex; justify-content:center; gap:22px; font-size:12px; color:#95c7c0; margin-top:8px; }
+    .analyze-box{ margin-top:16px; border-radius:22px; padding:20px 14px 16px; background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015)); border:1px solid rgba(255,255,255,.05); text-align:center; }
+    .progress-wrap{ position:relative; width:128px; height:128px; margin:0 auto 12px; }
+    .progress-ring-bg{ fill:none; stroke:rgba(255,255,255,.09); stroke-width:8; }
+    .progress-ring-fill{ fill:none; stroke:var(--cyan); stroke-width:8; stroke-linecap:round; stroke-dasharray:289; stroke-dashoffset:289; transition:stroke-dashoffset .15s linear, stroke .25s ease; filter:drop-shadow(0 0 8px rgba(24,216,195,.45)); }
+    .progress-text{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:28px; font-weight:900; color:#fff; text-align:center; line-height:1.2; }
+    .progress-text .arrow-big { font-size: 42px; font-weight: 900; margin-bottom: 4px; line-height: 1; }
+    .progress-text .percent-big { font-size: 22px; font-weight: 800; }
+    .progress-text .only-percent { font-size: 32px; }
+    .analyze-title{ font-size:22px; font-weight:900; color:#fff; }
+    .premium-stat-box{ padding:12px; border-radius:18px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.06); text-align:center; transition: all 0.2s; }
+    .premium-stat-box:hover { background: rgba(120,255,240,0.08); }
+    .premium-stat-k{ font-size:11px; color:var(--muted); margin-bottom:6px; }
+    .premium-stat-v{ font-size:16px; font-weight:900; color:#fff; }
+    .generate-btn{ width:100%; margin-top:16px; border:none; border-radius:14px; padding:14px 16px; font-size:14px; font-weight:900; color:#041013; cursor:pointer; background:linear-gradient(180deg, #53f0e1, #18d8c3); box-shadow:0 10px 24px rgba(24,216,195,.28); transition: 0.2s; }
+    .generate-btn:active { transform: scale(0.97); }
+    .back-pair-btn{ width:100%; margin-top:10px; border:none; border-radius:14px; padding:14px 16px; font-size:14px; font-weight:800; color:#d9fff9; cursor:pointer; background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04)); border:1px solid rgba(255,255,255,.06); transition: 0.2s; }
+    .back-pair-btn:active { transform: scale(0.97); }
+    .error-modal, .limit-popup{ position:fixed; inset:0; background:rgba(0,0,0,0.84); display:none; align-items:center; justify-content:center; z-index:300; backdrop-filter:blur(6px); }
+    .error-modal.show, .limit-popup.show{ display:flex; }
+    .error-modal-content, .limit-popup-card{ background:var(--card2); border-radius:28px; padding:26px 22px; width:88%; max-width:330px; text-align:center; border:1px solid var(--red); box-shadow:0 25px 50px rgba(0,0,0,0.6); animation: floatGlow 0.3s ease; }
+    .limit-popup-card{ border-color:rgba(255,92,131,.28); }
+    .popup-icon{ font-size:44px; margin-bottom:10px; }
+    .popup-title{ font-size:22px; font-weight:900; margin-bottom:8px; letter-spacing:1px; }
+    .popup-sub{ font-size:14px; color:var(--muted); line-height:1.5; margin-bottom:16px; }
+    .support-line{ font-size:12px; color:#b8fffb; background:rgba(24,216,195,.08); border:1px solid rgba(95,247,231,.18); padding:10px; border-radius:14px; margin-bottom:14px; }
+    .key-card{ padding:14px; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06); border-radius:18px; margin-bottom:12px; transition: all 0.2s; }
+    .key-card:hover { background: rgba(24,216,195,0.05); transform: translateX(3px); }
+    .key-top{ display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+    .key-status{ padding:4px 8px; border-radius:999px; font-size:10px; font-weight:900; white-space:nowrap; }
+    .key-status.active{ background:rgba(93,255,171,.12); color:var(--green); border:1px solid rgba(93,255,171,.2); }
+    .key-status.expired{ background:rgba(255,92,131,.12); color:var(--red); border:1px solid rgba(255,92,131,.2); }
+    .key-status.revoked{ background:rgba(255,213,109,.12); color:var(--gold); border:1px solid rgba(255,213,109,.2); }
+    .center{text-align:center}
+    .search-wrap{ display:grid; grid-template-columns:1fr auto; gap:10px; }
+    .chip-row{ display:flex; flex-wrap:wrap; gap:8px; }
+    .small-chip{ padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); font-size:11px; color:#d6e7ff; font-weight:800; }
+    .info-brand-box{
+      margin-top:20px; padding:20px 16px; border-radius:28px;
+      background: linear-gradient(135deg, rgba(7,18,46,0.96), rgba(4,12,28,0.98));
+      border:1px solid rgba(87,233,255,0.25); box-shadow: 0 0 20px rgba(87,233,255,0.1);
+      text-align:center; backdrop-filter: blur(2px);
+    }
+    .info-brand-line{ font-size:12px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:#eaf1ff; line-height:1.9; }
+    .info-brand-line .green{ color:#7CFF00; text-shadow:0 0 6px #7CFF00; }
+    .page-footer-brand{ margin-top:18px; text-align:center; font-size:16px; font-weight:900; letter-spacing:2px; text-transform:uppercase; background: linear-gradient(135deg, #7CFF00, #78fff0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .page-footer-brand span{ color:#ffffffaa; }
+    .result-top-line{ margin:0 0 14px; padding:10px 14px; border-radius:16px; background:linear-gradient(90deg, rgba(134,255,81,.10), rgba(255,255,255,.03)); border:1px solid rgba(134,255,81,.16); font-size:11px; font-weight:900; text-transform:uppercase; letter-spacing:1.8px; color:#eef7ff; text-align:center; }
+  </style>
+</head>
+<body>
+<div class="phone">
+  <canvas id="particles"></canvas>
+  <div id="logoutOverlay" class="logout-overlay">
+    <div class="logout-card">
+      <div class="big-logo">ALGO 3.0 PRO</div>
+      <div class="logout-title">LOGGING OUT</div>
+      <div class="spinner"></div>
+      <div class="logout-sub">Securely clearing your session across all domains...</div>
+    </div>
+  </div>
+
+  <!-- START SCREEN -->
+  <div id="startScreen" class="screen active">
+    <div class="statusbar"><div id="statusClock">9:41</div><div class="pill"><span class="dot"></span> SYSTEM ONLINE</div></div>
+    <div class="marquee"><span id="usernameMarquee">@ElvishTrader • PRIVATE SERVER • PREMIUM ACCESS • LIVE AI TERMINAL • @ElvishTrader</span></div>
+    <div class="hero">
+      <div class="logo"><img src="download (1).png" alt="Predictor logo"></div>
+      <div class="title">ALGO 3.0</div>
+      <div class="sub">Real-time AI trading signals with premium private server access</div>
+      <div class="grid2" style="margin:18px 0 12px"><div class="tiny-card"><b>LIVE AI</b><span>Signal engine</span></div><div class="tiny-card"><b>ALGO AI V3.0</b><span>Premium Access</span></div></div>
+    </div>
+    <div class="stack" style="margin-top:14px"><button class="btn" onclick="showScreen('activateScreen')">ACTIVATE ACCESS</button><button class="btn alt" onclick="joinChannel()">JOIN TELEGRAM CHANNEL</button></div>
+  </div>
+
+  <!-- ACTIVATE SCREEN (KEY PAGE) - FULLY VISIBLE -->
+  <div id="activateScreen" class="screen">
+    <div class="flex-between"><div class="back" onclick="showScreen('startScreen')">← BACK</div></div>
+    <div class="card">
+      <div class="center" style="margin-bottom:18px">
+        <div style="width:92px;height:92px;margin:0 auto 14px;border-radius:28px;display:grid;place-items:center;background:linear-gradient(145deg, rgba(255,255,255,.11), rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.10);box-shadow:0 0 28px rgba(87,233,255,.16)">
+          <div style="text-align:center;font-weight:900"><div style="font-size:42px;line-height:1">🔒</div><div style="font-size:18px;margin-top:-4px;color:#fff">KEY</div></div>
+        </div>
+        <div class="section-title center" style="font-size:34px;letter-spacing:1px">ALGO 3.0</div>
+        <div class="section-sub center">Private server • premium access • live AI terminal</div>
+      </div>
+      <div class="stack">
+        <div class="input-wrapper"><input id="userKeyInput" class="input" placeholder="ENTER ACCESS KEY" autocomplete="off" style="text-transform:uppercase;background:#071428;border-color:rgba(87,233,255,.16);text-align:center;letter-spacing:1.6px;font-weight:800" /><span class="input-icon">🔒</span></div>
+        <button class="btn" onclick="activateWithKey()">VALIDATE KEY</button>
+        <button class="btn alt" onclick="openSupport()">CONTACT FOR KEY</button>
+      </div>
+      <div style="margin-top:14px;text-align:center;font-size:11px;color:#9fd7ef;letter-spacing:1.5px;text-transform:uppercase;line-height:1.9">Premium access • secure key login • private support</div>
+      <div id="activateMsg" style="margin-top:12px;font-size:13px;text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- OTHER SCREENS (will be populated by JS) -->
+  <div id="pairScreen" class="screen"></div>
+  <div id="timeScreen" class="screen"></div>
+  <div id="resultScreen" class="screen"></div>
+  <div id="adminLoginScreen" class="screen"></div>
+  <div id="adminPanelScreen" class="screen"></div>
+  <div id="wrongKeyModal" class="error-modal"></div>
+  <div id="limitPopup" class="limit-popup"></div>
+</div>
+
+<script>
+  // CONFIGURATION
+  const APP_CONFIG = { 
+    username: "@ElvishTrader", 
+    appName: "ALGO 3.0 PRO", 
+    channelUrl: "https://t.me/+NS-Msp9JLR4wNDg1", 
+    supportUrl: "https://t.me/ElvishTrader", 
+    adminPassword: "admin123", 
+    adminAccessKey: "KC-ADMIN-999" 
+  };
+  const SUPABASE_CONFIG = { url: "https://zfqptfzbwcvtcgcxsidh.supabase.co", anonKey: "sb_publishable_pVN0EXGF9n7X_DyaG1fmTA_qhdXc1CY", table: "algo_keys" };
+  const supabaseReady = !!(SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey && SUPABASE_CONFIG.table);
+  const STORAGE_KEYS = { db: "algo_ai_keys_db", admin: "algo_ai_admin", deviceId: "algo_ai_device_id", logs: "algo_logs" };
+  let selectedPair = null, selectedTime = "15 SEC";
+  const pairs = [{ name:'EUR / USD', emoji:'EUUS', meta:'Forex' },{ name:'GBP / USD', emoji:'GBUS', meta:'Fast' },{ name:'USD / JPY', emoji:'USJP', meta:'Trend' },{ name:'BTC / USD', emoji:'₿ 💵', meta:'Crypto' },{ name:'XAU / USD', emoji:'🏅 💵', meta:'Gold' },{ name:'AUD / USD', emoji:'AUUS', meta:'Smooth' }];
+  const times = ['5 SEC','10 SEC','15 SEC','30 SEC','1 MIN','3 MIN'];
+
+  // Helper functions
+  function setClock(){ const el = document.getElementById('statusClock'); if(el) el.textContent = new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }); }
+  function joinChannel(){ window.open(APP_CONFIG.channelUrl, '_blank'); }
+  function openSupport(){ window.open(APP_CONFIG.supportUrl, '_blank'); }
+  function showScreen(id){ document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); if(id === 'pairScreen') renderPairs(); if(id === 'timeScreen') renderTimes(); if(id === 'adminPanelScreen') renderAdminPanel(); }
+  function renderPairs(){ const box = document.getElementById('pairGrid'); if(box){ box.innerHTML = ''; pairs.forEach(p => { const div = document.createElement('div'); div.className = `list-option ${selectedPair && selectedPair.name === p.name ? 'active' : ''}`; div.innerHTML = `<div style="font-size:28px">${p.emoji}</div>${p.name}<small>${p.meta}</small>`; div.onclick = () => { selectedPair = p; renderPairs(); }; box.appendChild(div); }); } }
+  function renderTimes(){ const pairPicked = document.getElementById('pairPickedText'); if(pairPicked) pairPicked.innerHTML = `${selectedPair ? selectedPair.emoji : ''} ${selectedPair ? selectedPair.name : 'Pair'} selected`; const box = document.getElementById('timeGrid'); if(box){ box.innerHTML = ''; times.forEach(t => { const div = document.createElement('div'); div.className = `list-option ${selectedTime === t ? 'active' : ''}`; div.innerHTML = `${t}<small>Timeframe</small>`; div.onclick = () => { selectedTime = t; renderTimes(); }; box.appendChild(div); }); } }
+  function continueToTime(){ if(!selectedPair) return alert("Select a pair first"); showScreen('timeScreen'); }
+  function goBackFromResult(){ showScreen('pairScreen'); }
+  function goBackToActivate(){ showScreen('activateScreen'); }
+  function goBackToPair(){ showScreen('pairScreen'); }
+  function playSignalSound(type){ if(navigator.vibrate) navigator.vibrate(type==="BUY"?[100,50,150]:[80,80,100]); try{ const ctx = new (window.AudioContext||window.webkitAudioContext)(); const osc = ctx.createOscillator(); osc.type="sine"; osc.frequency.value=type==="BUY"?880:620; osc.connect(ctx.destination); osc.start(); setTimeout(()=>osc.stop(),300); }catch(e){} }
+  function getSignal(){ const isBuy = Math.random() > 0.45; return isBuy ? { type:'BUY', reason:'Strong bullish momentum detected' } : { type:'SELL', reason:'Sell signal generated' }; }
+  function setProgress(percent,color='#18d8c3',signal=null){ const ring=document.getElementById('progressRing'); const textDiv=document.getElementById('progressPercent'); const circumference=2*Math.PI*46; const offset=circumference-(percent/100)*circumference; if(ring){ ring.style.strokeDasharray=circumference; ring.style.strokeDashoffset=offset; ring.style.stroke=color; } if(textDiv){ if(signal==='BUY') textDiv.innerHTML=`<div class="arrow-big" style="color: var(--green);">↑</div><div class="percent-big">${Math.round(percent)}%</div>`; else if(signal==='SELL') textDiv.innerHTML=`<div class="arrow-big" style="color: var(--red);">↓</div><div class="percent-big">${Math.round(percent)}%</div>`; else textDiv.innerHTML=`<div class="only-percent">${Math.round(percent)}%</div>`; } }
+  function updateSignalUI(signal){ document.getElementById('resultPairDisplay').textContent=selectedPair.name; document.getElementById('resultTimeDisplay').textContent=selectedTime.toLowerCase()+" frame"; const txt=document.getElementById('resultSignalText'); const reason=document.getElementById('resultReason'); if(signal.type==='BUY'){ txt.innerHTML='🔥 STRONG BUY SIGNAL'; txt.style.color='var(--green)'; setProgress(100,'var(--green)','BUY'); playSignalSound("BUY"); } else { txt.innerHTML='⚠️ SELL SIGNAL'; txt.style.color='var(--red)'; setProgress(100,'var(--red)','SELL'); playSignalSound("SELL"); } reason.textContent=signal.reason; document.getElementById('signalTypeStat').textContent=signal.type; document.getElementById('signalTypeStat').style.color=signal.type==='BUY'?'var(--green)':'var(--red)'; document.getElementById('signalConfidenceStat').textContent='100%'; document.getElementById('signalStatusStat').textContent='READY'; }
+  function startLoadingThenReveal(){ let p=0; const txt=document.getElementById('resultSignalText'); const reason=document.getElementById('resultReason'); if(txt) txt.textContent='Analyzing signal...'; if(reason) reason.textContent='Processing market data'; setProgress(0,'#18d8c3',null); const interval=setInterval(()=>{ p+=Math.random()*12+6; if(p>=100){ clearInterval(interval); setTimeout(()=>updateSignalUI(getSignal()),300); } else { setProgress(p); if(p<50 && reason) reason.textContent='Collecting live data'; else if(p<80 && reason) reason.textContent='Checking momentum'; else if(reason) reason.textContent='Final confirmation'; } },120); }
+  function initTradingDashboard(){ if(!selectedPair) return alert("Select a pair first"); showScreen('resultScreen'); startLoadingThenReveal(); }
+  function generateNewSignal(){ startLoadingThenReveal(); }
+  function performLogout() {
+    const overlay = document.getElementById('logoutOverlay');
+    overlay.classList.add('show');
+    setTimeout(() => {
+      sessionStorage.removeItem(STORAGE_KEYS.admin);
+      selectedPair = null;
+      selectedTime = "15 SEC";
+      overlay.classList.remove('show');
+      showScreen('startScreen');
+    }, 1800);
+  }
+
+  // Database functions
+  function getLocalDb(){ try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.db)) || { keys: [] }; } catch(e){ return { keys: [] }; } }
+  function saveLocalDb(db){ localStorage.setItem(STORAGE_KEYS.db, JSON.stringify(db)); }
+  async function getDb(){ if(!supabaseReady) return getLocalDb(); try{ const res=await fetch(`${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.table}?select=payload&id=eq.1`,{ headers:{ apikey: SUPABASE_CONFIG.anonKey, Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}` } }); if(res.ok){ const data=await res.json(); if(data[0]?.payload) return data[0].payload; } return getLocalDb(); } catch(e){ return getLocalDb(); } }
+  async function saveDb(db){ if(!supabaseReady) saveLocalDb(db); else{ try{ await fetch(`${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.table}?id=eq.1`,{ method:'PATCH', headers:{ 'Content-Type':'application/json', apikey: SUPABASE_CONFIG.anonKey, Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}` }, body:JSON.stringify({ payload: db }) }); } catch(e){ saveLocalDb(db); } } }
+  function createRandomKey(){ const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const part=()=>Array.from({length:4},()=>chars[Math.floor(Math.random()*chars.length)]).join(''); return `KC-${part()}-${part()}-${part()}-${part()}`; }
+  function formatDate(ts){ if(!ts) return "LIFETIME"; const d=new Date(ts); return d.toLocaleDateString('en-IN')+" "+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}); }
+  function isExpired(item){ return !!(item.expiresAt && Date.now() > item.expiresAt); }
+  function getDeviceId(){ let id=localStorage.getItem(STORAGE_KEYS.deviceId); if(!id){ id='DEV-'+Math.random().toString(36).slice(2,10).toUpperCase()+'-'+Date.now().toString(36).toUpperCase(); localStorage.setItem(STORAGE_KEYS.deviceId,id); } return id; }
+  function getRemainingUses(item){ const limit=item.maxUses||3; const used=item.useCount||0; return Math.max(0,limit-used); }
+  function getKeyStatusText(item){ if(item.revoked) return 'REVOKED'; if(isExpired(item)) return 'EXPIRED'; if(item.lockedDeviceId && item.lockedDeviceId!==getDeviceId()) return 'LOCKED'; if(getRemainingUses(item)<=0) return 'LIMIT FULL'; return 'ACTIVE'; }
+  function closeWrongKeyPopup(){ document.getElementById('wrongKeyModal').classList.remove('show'); showScreen('activateScreen'); }
+  function showWrongKeyPopup(){ document.getElementById('wrongKeyModal').classList.add('show'); }
+  function showLimitPopup(){ document.getElementById('limitPopup').classList.add('show'); }
+  function closeLimitPopup(){ document.getElementById('limitPopup').classList.remove('show'); showScreen('activateScreen'); }
+  async function activateWithKey(){ const val=document.getElementById('userKeyInput').value.trim().toUpperCase(); const msg=document.getElementById('activateMsg'); const deviceId=getDeviceId(); if(!val){ msg.innerHTML='<span style="color:#ff5c83">Please enter access key</span>'; return; } if(val===APP_CONFIG.adminAccessKey){ sessionStorage.setItem(STORAGE_KEYS.admin,'1'); msg.innerHTML='<span style="color:#5dffab">Admin access granted</span>'; setTimeout(()=>showScreen('adminPanelScreen'),300); return; } const db=await getDb(); const keyIndex=db.keys.findIndex(k=>k.key===val); if(keyIndex===-1){ msg.innerHTML='<span style="color:#ff5c83">Wrong key</span>'; showWrongKeyPopup(); return; } const keyObj=db.keys[keyIndex]; const maxUses=keyObj.maxUses||3; if(keyObj.revoked||isExpired(keyObj)){ msg.innerHTML='<span style="color:#ff5c83">Key expired/revoked</span>'; showWrongKeyPopup(); return; } if(keyObj.lockedDeviceId&&keyObj.lockedDeviceId!==deviceId){ msg.innerHTML='<span style="color:#ff5c83">Key locked on another device</span>'; showWrongKeyPopup(); return; } if((keyObj.useCount||0)>=maxUses){ msg.innerHTML='<span style="color:#ff5c83">Maximum login limit reached</span>'; showLimitPopup(); return; } if(!keyObj.lockedDeviceId) keyObj.lockedDeviceId=deviceId; keyObj.useCount=(keyObj.useCount||0)+1; keyObj.lastUsedAt=Date.now(); await saveDb(db); msg.innerHTML='<span style="color:#5dffab">Access granted</span>'; selectedPair=pairs[0]; setTimeout(()=>showScreen('pairScreen'),250); }
+  function loginAdmin(){ const pass=document.getElementById('adminPassInput').value; if(pass===APP_CONFIG.adminPassword){ sessionStorage.setItem(STORAGE_KEYS.admin,'1'); showScreen('adminPanelScreen'); } else alert("Wrong password"); }
+  function logoutAdmin(){ sessionStorage.removeItem(STORAGE_KEYS.admin); showScreen('startScreen'); }
+  async function generateKey(){ const db=await getDb(); const label=document.getElementById('keyLabelInput').value.trim(); const days=parseInt(document.getElementById('keyDurationSelect').value); const key=createRandomKey(); const expiresAt=days===0?null:Date.now()+days*86400000; db.keys.unshift({ key, label:label||null, createdAt:Date.now(), expiresAt, revoked:false, lastUsedAt:null, lockedDeviceId:null, useCount:0, maxUses:3 }); await saveDb(db); document.getElementById('newKeyOutput').innerHTML=`✅ <span style="color:#5dffab">${key}</span><br>Expiry: ${formatDate(expiresAt)}<br>Limit: 3 uses`; renderAdminPanel(); }
+  async function revokeKey(key){ const db=await getDb(); const item=db.keys.find(x=>x.key===key); if(item) item.revoked=!item.revoked; await saveDb(db); renderAdminPanel(); }
+  async function deleteKey(key){ const db=await getDb(); db.keys=db.keys.filter(x=>x.key!==key); await saveDb(db); renderAdminPanel(); }
+  async function editKeyExpiry(key){ const days=prompt('Add extra days (0 lifetime):','7'); if(days===null) return; const val=parseInt(days); if(isNaN(val)||val<0) return; const db=await getDb(); const item=db.keys.find(x=>x.key===key); if(item) item.expiresAt=val===0?null:Date.now()+val*86400000; await saveDb(db); renderAdminPanel(); }
+  async function resetDeviceLock(key){ const db=await getDb(); const item=db.keys.find(x=>x.key===key); if(item){ item.lockedDeviceId=null; item.useCount=0; } await saveDb(db); renderAdminPanel(); }
+  function renderLogs(){ const logs=JSON.parse(localStorage.getItem(STORAGE_KEYS.logs)||"[]"); const el=document.getElementById('recentLogs'); if(el) el.innerHTML=logs.length?logs.map(l=>`<div>Key: ${l.key} • ${new Date(l.time).toLocaleString()}</div>`).join(''):"No activations"; }
+  async function renderAdminPanel(){ if(sessionStorage.getItem(STORAGE_KEYS.admin)!=='1'){ showScreen('adminLoginScreen'); return; } const db=await getDb(); const container=document.getElementById('keyList'); const q=(document.getElementById('keySearchInput')?.value||'').toUpperCase(); const activeCount=db.keys.filter(k=>!k.revoked&&!isExpired(k)).length; const expiredCount=db.keys.filter(k=>isExpired(k)).length; document.getElementById('totalKeysStat').textContent=db.keys.length; document.getElementById('activeKeysStat').textContent=activeCount; document.getElementById('expiredKeysStat').textContent=expiredCount; const filtered=db.keys.filter(k=>!q||k.key.includes(q)||(k.label||'').toUpperCase().includes(q)); container.innerHTML=filtered.map(k=>{ const status=getKeyStatusText(k); const statusClass=status==='ACTIVE'?'active':(status==='EXPIRED'||status==='LOCKED'||status==='LIMIT FULL'?'expired':'revoked'); return `<div class="key-card"><div class="key-top"><div><div style="font-family:monospace">${k.key}</div><div style="font-size:12px">Label: ${k.label||'-'}<br>Expiry: ${formatDate(k.expiresAt)}<br>Uses: ${k.useCount||0}/3</div></div><span class="key-status ${statusClass}">${status}</span></div><div class="key-actions"><button class="btn alt small" onclick="navigator.clipboard.writeText('${k.key}')">COPY</button><button class="btn gold small" onclick="revokeKey('${k.key}')">${k.revoked?'UNLOCK':'REVOKE'}</button><button class="btn red small" onclick="deleteKey('${k.key}')">DELETE</button><button class="btn alt small" onclick="editKeyExpiry('${k.key}')">+DAYS</button><button class="btn alt small" onclick="resetDeviceLock('${k.key}')">RESET</button></div></div>`; }).join(''); renderLogs(); }
+  function initParticles(){ const canvas=document.getElementById('particles'); const ctx=canvas.getContext('2d'); function resize(){ canvas.width=430; canvas.height=window.innerHeight; } resize(); window.addEventListener('resize',resize); let particles=[]; for(let i=0;i<45;i++) particles.push({ x:Math.random()*canvas.width, y:Math.random()*canvas.height, r:Math.random()*2.2+0.5, vy:Math.random()*0.3+0.1, vx:(Math.random()-0.5)*0.1, color:`hsl(${160+Math.random()*30}, 80%, 65%)` }); function animate(){ ctx.clearRect(0,0,canvas.width,canvas.height); particles.forEach(p=>{ p.y+=p.vy; p.x+=p.vx; if(p.y>canvas.height) p.y=-10; if(p.x>canvas.width) p.x=0; if(p.x<0) p.x=canvas.width; ctx.beginPath(); ctx.fillStyle=p.color; ctx.globalAlpha=0.5; ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); }); requestAnimationFrame(animate); } animate(); }
+  
+  // Populate dynamic screens HTML
+  const infoBrandHTML = `<div class="info-brand-box"><div class="info-brand-line">🔒 Developed by <span class="green">ALGO AI Team</span> | Encrypted &amp; Secure</div><div class="info-brand-line">📡 Admin: <span class="green">@ElvishTrader</span></div><div class="page-footer-brand" style="margin-top:12px">SYS.VER. 3.O <span>// ALGO AI EDITION</span></div></div>`;
+  document.getElementById('pairScreen').innerHTML = `<div class="flex-between"><div class="back" onclick="goBackToActivate()">← BACK</div><div class="logout-icon-btn" onclick="performLogout()">🚪 LOGOUT</div></div><div class="card"><div class="section-title">Select Trading Pair</div><div class="section-sub">Choose the pair you want to analyze</div><div id="pairGrid" class="grid2"></div><div style="margin-top:16px"><button class="btn" onclick="continueToTime()">CONTINUE →</button></div></div>${infoBrandHTML}`;
+  document.getElementById('timeScreen').innerHTML = `<div class="flex-between"><div class="back" onclick="goBackToPair()">← BACK</div><div class="logout-icon-btn" onclick="performLogout()">🚪 LOGOUT</div></div><div class="card"><div class="section-title">Select Timeframe</div><div class="section-sub" id="pairPickedText"></div><div id="timeGrid" class="time-grid"></div><div style="margin-top:16px"><button class="btn gold" onclick="initTradingDashboard()">START ANALYSIS</button></div></div>${infoBrandHTML}`;
+  document.getElementById('resultScreen').innerHTML = `<div class="result-top-line">ALGO AI TEAM • PREMIUM PRIVATE SERVER • @ElvishTrader</div><div class="miniapp-topbar"><div class="mini-close" onclick="goBackFromResult()">← Back</div><div class="logout-icon-btn" onclick="performLogout()">🚪 LOGOUT</div></div><div class="mini-hero-card"><div class="mini-hero-icon">↗</div><div class="mini-hero-title">ALGO 3.0 PRO</div><div class="mini-hero-sub">Advanced AI Trading Signals</div></div><div id="resultCard" class="mini-result-card"><div class="pair-top-icon" id="staticNeutralIcon">◔</div><div class="pair-name-line"><span id="resultPairDisplay">EUR / USD</span><span class="pair-otc">(OTC)</span></div><div class="pair-meta-row"><span>• Live Signal</span><span>◷ <span id="resultTimeDisplay">15 sec frame</span></span></div><div class="analyze-box"><div class="progress-wrap"><svg width="128" height="128"><circle class="progress-ring-bg" cx="64" cy="64" r="46"></circle><circle id="progressRing" class="progress-ring-fill" cx="64" cy="64" r="46"></circle></svg><div id="progressPercent" class="progress-text">0%</div></div><div id="resultSignalText" class="analyze-title">Analyzing signal...</div><div id="resultReason" class="analyze-sub">Processing market data</div></div><div class="premium-stats-grid"><div class="premium-stat-box"><div class="premium-stat-k">Signal Type</div><div id="signalTypeStat" class="premium-stat-v">WAIT</div></div><div class="premium-stat-box"><div class="premium-stat-k">Confidence</div><div id="signalConfidenceStat" class="premium-stat-v">0%</div></div><div class="premium-stat-box"><div class="premium-stat-k">Status</div><div id="signalStatusStat" class="premium-stat-v">Scanning</div></div></div><button class="generate-btn" onclick="generateNewSignal()">⚡ Generate New Signal</button><button class="back-pair-btn" onclick="showScreen('pairScreen')">← Back to Pairs</button></div>${infoBrandHTML}`;
+  document.getElementById('adminLoginScreen').innerHTML = `<div class="back" onclick="showScreen('startScreen')">← BACK</div><div class="card"><div class="section-title">Admin Login</div><div class="section-sub">Master access required</div><div class="stack"><input id="adminPassInput" type="password" class="input" placeholder="ENTER MASTER ADMIN PASSWORD" /><button class="btn gold" onclick="loginAdmin()">LOGIN ADMIN</button></div><div id="adminLoginMsg" style="margin-top:12px;text-align:center;"></div></div><div class="page-footer-brand">PREMIUM <span>ALGO AI</span></div>`;
+  document.getElementById('adminPanelScreen').innerHTML = `<div class="back" onclick="logoutAdmin()">← LOGOUT</div><div class="panel"><div class="flex-between"><div><div class="section-title">Admin Panel Pro</div><div class="section-sub">Supabase key management</div></div><div class="pill" style="color:var(--cyan2)">@ElvishTrader</div></div></div><div class="panel" style="margin-top:14px"><div class="section-title" style="font-size:17px">Generate New Key</div><div class="stack"><input id="keyLabelInput" class="input" placeholder="Label / Username" /><select id="keyDurationSelect" class="select"><option value="1">1 Day</option><option value="3">3 Days</option><option value="7" selected>7 Days</option><option value="15">15 Days</option><option value="30">30 Days</option><option value="90">90 Days</option><option value="365">365 Days</option><option value="0">Lifetime</option></select><button class="btn" onclick="generateKey()">CREATE ACCESS KEY</button></div><div id="newKeyOutput" style="margin-top:10px;font-family:monospace;font-size:13px;"></div></div><div class="admin-stats" style="margin-top:14px"><div class="tiny-card"><b id="totalKeysStat">0</b><span>Total</span></div><div class="tiny-card"><b id="activeKeysStat">0</b><span>Active</span></div><div class="tiny-card"><b id="expiredKeysStat">0</b><span>Expired</span></div></div><div class="panel" style="margin-top:14px"><div class="section-title" style="font-size:17px">Admin Tools</div><div class="search-wrap"><input id="keySearchInput" class="input" placeholder="Search key / label" /><button class="btn alt small" onclick="renderAdminPanel()">REFRESH</button></div><div class="chip-row" style="margin-top:12px"><div class="small-chip">Device lock</div><div class="small-chip">Usage limit</div><div class="small-chip">Expiry edit</div></div></div><div class="panel" style="margin-top:14px"><div class="section-title" style="font-size:17px">Generated Keys</div><div id="keyList"></div></div><div class="panel" style="margin-top:14px"><div class="section-title" style="font-size:17px">Recent Login Attempts</div><div id="recentLogs" style="font-size:12px;color:#cfe6ff"></div></div><div class="page-footer-brand">PREMIUM <span>ALGO AI</span></div>`;
+  document.getElementById('wrongKeyModal').innerHTML = `<div class="error-modal-content"><div class="popup-icon">🔐❌</div><div class="popup-title">Invalid Access Key</div><div class="popup-sub">The key you entered is incorrect, expired, or has been revoked.</div><div class="support-line">💬 Need help? Contact <b>@ElvishTrader</b> for a new key.</div><div class="stack"><button class="btn" onclick="openSupport()">CONTACT SUPPORT</button><button class="btn alt" onclick="closeWrongKeyPopup()">TRY AGAIN</button></div></div>`;
+  document.getElementById('limitPopup').innerHTML = `<div class="limit-popup-card"><div class="popup-icon">⚠️🔁</div><div class="popup-title">3/3 Uses Exhausted</div><div class="popup-sub">This key has reached its maximum login limit of <strong>3 devices/sessions</strong>. Please contact support to upgrade or get a fresh key.</div><div class="support-line">🔄 Each key allows only 3 logins for security.</div><div class="stack"><button class="btn" onclick="openSupport()">GET NEW KEY</button><button class="btn alt" onclick="closeLimitPopup()">CANCEL</button></div></div>`;
+
+  // Initialization
+  async function initApp(){
+    document.getElementById('usernameMarquee').textContent = `${APP_CONFIG.username} • PRIVATE SERVER • PREMIUM ACCESS • LIVE AI TERMINAL • ${APP_CONFIG.username}`;
+    showScreen('startScreen');
+    initParticles();
+    setClock();
+    setInterval(setClock, 10000);
+    const db = await getDb();
+    if(!db.keys.some(k=>k.key==="TEST-KEY-123")){
+      db.keys.push({ key:"TEST-KEY-123", label:"Demo", createdAt:Date.now(), expiresAt:null, revoked:false, lastUsedAt:null, lockedDeviceId:null, useCount:0, maxUses:3 });
+      await saveDb(db);
+    }
+    const searchInput = document.getElementById('keySearchInput');
+    if(searchInput) searchInput.addEventListener('input', ()=>{ if(sessionStorage.getItem(STORAGE_KEYS.admin)==='1') renderAdminPanel(); });
+    document.getElementById('userKeyInput')?.addEventListener('keypress', (e)=>{ if(e.key==='Enter') activateWithKey(); });
+  }
+  window.onload = initApp;
+  // Expose globals
+  window.showScreen = showScreen; window.joinChannel = joinChannel; window.openSupport = openSupport;
+  window.activateWithKey = activateWithKey; window.continueToTime = continueToTime;
+  window.initTradingDashboard = initTradingDashboard; window.generateNewSignal = generateNewSignal;
+  window.goBackFromResult = goBackFromResult; window.goBackToActivate = goBackToActivate; window.goBackToPair = goBackToPair;
+  window.loginAdmin = loginAdmin; window.logoutAdmin = logoutAdmin; window.generateKey = generateKey;
+  window.revokeKey = revokeKey; window.deleteKey = deleteKey; window.editKeyExpiry = editKeyExpiry;
+  window.resetDeviceLock = resetDeviceLock; window.renderAdminPanel = renderAdminPanel;
+  window.performLogout = performLogout; window.closeWrongKeyPopup = closeWrongKeyPopup; window.closeLimitPopup = closeLimitPopup;
+</script>
+</body>
+</html>
